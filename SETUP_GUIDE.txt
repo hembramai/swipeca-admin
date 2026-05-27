@@ -1,0 +1,131 @@
+# SwipeCA Admin Panel — Setup Guide
+# Follow these steps one by one. Takes about 15 minutes total.
+
+═══════════════════════════════════════════════
+STEP 1 — Create MongoDB Atlas (Free Database)
+═══════════════════════════════════════════════
+
+1. Go to: https://www.mongodb.com/atlas
+2. Click "Try Free" → Sign up with Google or Email
+3. Choose FREE plan (M0 Sandbox)
+4. Select any region (Mumbai is closest for India)
+5. Click "Create Cluster" (takes 2-3 minutes)
+
+6. Once created → Click "Connect"
+7. Choose "Connect your application"
+8. Copy the connection string. It looks like:
+   mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/
+
+9. IMPORTANT: In the connection string, replace <password> with your actual password
+
+10. Go to "Database Access" → Add a database user
+    - Username: swipeca
+    - Password: (choose a strong password)
+    - Role: Read and Write
+
+11. Go to "Network Access" → Add IP Address → Click "Allow Access from Anywhere"
+
+
+═══════════════════════════════════════════════
+STEP 2 — Put the Code on GitHub
+═══════════════════════════════════════════════
+
+1. Go to: https://github.com
+2. Sign up / Log in
+3. Click "New Repository"
+4. Name it: swipeca-admin
+5. Set to Private
+6. Click "Create Repository"
+
+7. Download GitHub Desktop from: https://desktop.github.com
+8. Open GitHub Desktop → Clone your new repository
+9. Copy ALL the files from the swipeca-admin folder into the cloned folder
+10. In GitHub Desktop → Click "Commit to main" → Click "Push origin"
+
+
+═══════════════════════════════════════════════
+STEP 3 — Deploy to Vercel (Free Hosting)
+═══════════════════════════════════════════════
+
+1. Go to: https://vercel.com
+2. Sign up with GitHub account
+3. Click "New Project"
+4. Import your "swipeca-admin" repository
+5. Click "Deploy" (do NOT touch any settings)
+
+6. Once deployed → Go to Project Settings → Environment Variables
+7. Add these 3 variables one by one:
+
+   Name: MONGODB_URI
+   Value: (paste your MongoDB connection string from Step 1)
+
+   Name: ADMIN_PASSWORD
+   Value: (choose your own password, e.g. SwipeCA@2026)
+
+   Name: ADMIN_SECRET_KEY
+   Value: (type any random text, e.g. swipeca_secret_abc123xyz)
+
+8. Click "Save" then click "Redeploy"
+
+9. Your admin panel is now live at:
+   https://swipeca-admin.vercel.app
+
+
+═══════════════════════════════════════════════
+STEP 4 — Connect Android App to Your API
+═══════════════════════════════════════════════
+
+In your Android app, replace all Firebase/Firestore calls with:
+
+API URL: https://swipeca-admin.vercel.app/api/editions
+
+The app should call:
+  GET https://swipeca-admin.vercel.app/api/editions
+  
+This returns all published editions as JSON.
+
+
+═══════════════════════════════════════════════
+STEP 5 — Test Everything
+═══════════════════════════════════════════════
+
+1. Open https://swipeca-admin.vercel.app
+2. Enter your ADMIN_PASSWORD
+3. Click "New Edition"
+4. Fill in some test data
+5. Click "Publish"
+6. Open the API URL in browser: https://swipeca-admin.vercel.app/api/editions
+7. You should see your published edition as JSON ✅
+
+
+═══════════════════════════════════════════════
+API REFERENCE (for Android app)
+═══════════════════════════════════════════════
+
+Get all published editions:
+  GET /api/editions
+  Response: { success: true, data: [...editions] }
+
+Each edition looks like:
+{
+  "id": "abc123",
+  "dateString": "May 27, 2026",
+  "month": "May 2026",
+  "published": true,
+  "newsItems": [
+    {
+      "headline": "...",
+      "summaryPoints": ["...", "..."],
+      "detailedAnalysis": "...",
+      "keywords": { "term": "definition" }
+    }
+  ],
+  "quizQuestions": [
+    {
+      "questionText": "...",
+      "options": ["A", "B", "C", "D"],
+      "correctAnswerIndex": 0,
+      "explanation": "..."
+    }
+  ]
+}
